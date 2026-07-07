@@ -1,0 +1,300 @@
+{
+    "languages": [
+        "javascript",
+        "typescript",
+        "python",
+        "java",
+        "c++",
+        "c#",
+        "go",
+        "rust",
+        "ruby",
+        "php",
+        "swift",
+        "kotlin",
+        "scala",
+        "r",
+        "matlab",
+        "perl",
+        "sql",
+        "html",
+        "css",
+        "sass",
+        "less",
+        "shell",
+        "bash",
+        "powershell"
+    ],
+    "frameworks": [
+        "react",
+        "angular",
+        "vue",
+        "svelte",
+        "next.js",
+        "nuxt",
+        "gatsby",
+        "node.js",
+        "express",
+        "fastapi",
+        "django",
+        "flask",
+        "spring boot",
+        "rails",
+        "laravel",
+        "asp.net",
+        "nestjs",
+        "fastify",
+        "koa",
+        "react native",
+        "flutter",
+        "electron",
+        "ionic"
+    ],
+    "tools": [
+        "git",
+        "docker",
+        "kubernetes",
+        "jenkins",
+        "github actions",
+        "gitlab ci",
+        "webpack",
+        "vite",
+        "babel",
+        "eslint",
+        "prettier",
+        "jest",
+        "pytest",
+        "selenium",
+        "cypress",
+        "terraform",
+        "ansible",
+        "puppet",
+        "chef",
+        "nginx",
+        "apache",
+        "grafana",
+        "prometheus",
+        "datadog",
+        "splunk",
+        "jira",
+        "confluence",
+        "figma",
+        "postman",
+        "swagger"
+    ],
+    "databases": [
+        "mongodb",
+        "postgresql",
+        "mysql",
+        "sqlite",
+        "redis",
+        "memcached",
+        "elasticsearch",
+        "dynamodb",
+        "cassandra",
+        "neo4j",
+        "firebase",
+        "supabase",
+        "couchdb",
+        "influxdb",
+        "timescaledb"
+    ],
+    "cloud": [
+        "aws",
+        "azure",
+        "gcp",
+        "heroku",
+        "vercel",
+        "netlify",
+        "digitalocean",
+        "cloudflare",
+        "linode",
+        "oracle cloud",
+        "ibm cloud",
+        "aws lambda",
+        "ec2",
+        "s3",
+        "rds",
+        "cloudfront",
+        "ecs",
+        "eks",
+        "azure functions",
+        "azure devops",
+        "gke",
+        "cloud run",
+        "bigquery"
+    ],
+    "concepts": [
+        "rest api",
+        "graphql",
+        "grpc",
+        "websockets",
+        "microservices",
+        "serverless",
+        "event-driven",
+        "message queues",
+        "caching",
+        "load balancing",
+        "ci/cd",
+        "devops",
+        "agile",
+        "scrum",
+        "kanban",
+        "tdd",
+        "bdd",
+        "solid",
+        "design patterns",
+        "clean architecture",
+        "domain-driven design",
+        "cqrs",
+        "event sourcing",
+        "machine learning",
+        "deep learning",
+        "nlp",
+        "computer vision",
+        "data pipeline",
+        "etl",
+        "data warehousing",
+        "a/b testing"
+    ],
+    "soft_skills": [
+        "leadership",
+        "communication",
+        "teamwork",
+        "problem solving",
+        "critical thinking",
+        "project management",
+        "mentoring",
+        "presentation",
+        "time management",
+        "adaptability",
+        "conflict resolution",
+        "stakeholder management"
+    ],
+    "role_requirements": {
+        "frontend developer": {
+            "must_have": [
+                "javascript",
+                "html",
+                "css",
+                "react"
+            ],
+            "nice_to_have": [
+                "typescript",
+                "next.js",
+                "webpack",
+                "jest",
+                "cypress",
+                "figma"
+            ],
+            "concepts": [
+                "rest api",
+                "design patterns",
+                "ci/cd"
+            ]
+        },
+        "backend developer": {
+            "must_have": [
+                "node.js",
+                "express",
+                "mongodb",
+                "sql"
+            ],
+            "nice_to_have": [
+                "python",
+                "docker",
+                "redis",
+                "postgresql",
+                "graphql"
+            ],
+            "concepts": [
+                "rest api",
+                "microservices",
+                "ci/cd",
+                "design patterns"
+            ]
+        },
+        "full stack developer": {
+            "must_have": [
+                "javascript",
+                "react",
+                "node.js",
+                "mongodb"
+            ],
+            "nice_to_have": [
+                "typescript",
+                "docker",
+                "postgresql",
+                "redis",
+                "next.js",
+                "git"
+            ],
+            "concepts": [
+                "rest api",
+                "ci/cd",
+                "agile",
+                "design patterns"
+            ]
+        },
+        "data scientist": {
+            "must_have": [
+                "python",
+                "sql",
+                "machine learning"
+            ],
+            "nice_to_have": [
+                "r",
+                "tensorflow",
+                "pytorch",
+                "aws",
+                "docker",
+                "spark"
+            ],
+            "concepts": [
+                "data pipeline",
+                "a/b testing",
+                "deep learning",
+                "nlp"
+            ]
+        },
+        "devops engineer": {
+            "must_have": [
+                "docker",
+                "kubernetes",
+                "aws",
+                "ci/cd"
+            ],
+            "nice_to_have": [
+                "terraform",
+                "ansible",
+                "jenkins",
+                "prometheus",
+                "grafana"
+            ],
+            "concepts": [
+                "microservices",
+                "serverless",
+                "load balancing",
+                "event-driven"
+            ]
+        },
+        "mobile developer": {
+            "must_have": [
+                "react native",
+                "javascript"
+            ],
+            "nice_to_have": [
+                "typescript",
+                "swift",
+                "kotlin",
+                "flutter",
+                "firebase"
+            ],
+            "concepts": [
+                "rest api",
+                "ci/cd",
+                "design patterns"
+            ]
+        }
+    }
+}

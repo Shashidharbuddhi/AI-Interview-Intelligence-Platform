@@ -1,0 +1,561 @@
+================================================================================
+                     INTERVIEWIQ - PROJECT OVERVIEW
+================================================================================
+
+Project Name: InterviewIQ
+Type: Full-Stack AI-Powered Interview Preparation Platform
+Date: March 10, 2026
+
+================================================================================
+                              PROJECT OVERVIEW
+================================================================================
+
+InterviewIQ is a comprehensive full-stack AI-powered interview preparation platform. 
+It's designed to help users prepare for job interviews by uploading their resumes for 
+analysis, participating in AI-driven mock interviews, and receiving performance 
+analytics and feedback.
+
+================================================================================
+                                 ARCHITECTURE
+================================================================================
+
+The platform uses a 3-tier microservices architecture:
+
+Frontend (React + Vite)  →  Backend (Node.js/Express)  →  AI Service (Python/FastAPI)
+   Port: 5173                  Port: 5000                    Port: 8000
+                                    ↓
+                              MongoDB Database
+                              (Port: 27017)
+
+All services run in Docker containers orchestrated via Docker Compose. The system 
+has fallback mechanisms to work with in-memory data when MongoDB is unavailable.
+
+================================================================================
+                            DATABASE MODELS
+================================================================================
+
+1. USER SCHEMA
+   - Stores user account information with JWT-based authentication
+   - Fields: 
+     * name: User's full name
+     * email: Unique email address
+     * password: Bcrypt hashed password
+     * role: user or admin
+     * targetRole: Target job position
+     * avatar: User profile image
+   - Built-in password comparison and JWT token generation
+
+2. RESUME SCHEMA
+   - Stores uploaded resume information per user
+   - Fields:
+     * userId: Reference to user
+     * fileName: Original file name
+     * rawText: Original resume text
+     * extractedSkills: Array of extracted skills with:
+       - name: Skill name
+       - confidence: Score 0-1
+       - category: language, framework, tool, database, cloud, soft_skill, methodology
+     * skillGapAnalysis:
+       - matchedSkills: Skills aligned with target role
+       - missingSkills: Required skills not in resume
+       - overallMatch: Percentage match with target role (0-100)
+     * targetRole: Job role being prepared for
+     * analyzedAt: Analysis timestamp
+
+3. INTERVIEW SESSION SCHEMA
+   - Tracks mock interview sessions and performance
+   - Fields:
+     * userId: Reference to user
+     * resumeId: Associated resume (if any)
+     * targetRole: Job role for the interview
+     * status: in_progress, completed, or abandoned
+     * questions: Array of question objects with:
+       - questionId: Unique identifier
+       - text: Question text
+       - category: technical, behavioral, or system_design
+       - difficulty: easy, medium, or hard
+       - expectedTopics: List of expected topics to cover
+       - userAnswer: User's response
+       - evaluation: Evaluation results
+       - answeredAt: Submit timestamp
+     * currentQuestionIndex: Current question position
+     * overallScore: Final aggregate score (0-100)
+     * duration: Interview length in seconds
+     * startedAt: Session start time
+     * completedAt: Session completion time
+
+4. QUESTION & EVALUATION SCHEMA
+   - Each question contains:
+     * Text, category, difficulty, expected topics
+     * User's answer and evaluation results
+   - Evaluation includes:
+     * Score: Overall score (0-100)
+     * Relevance: How well answer addresses question
+     * Completeness: Depth and breadth of response
+     * Technical Accuracy: Accuracy of technical content
+     * Feedback: AI-generated feedback text
+     * Strengths: List of strong points
+     * Improvements: Areas for improvement
+
+================================================================================
+                    BACKEND SERVICES (NODE.JS + EXPRESS)
+================================================================================
+
+KEY FEATURES:
+
+1. SECURITY & MIDDLEWARE
+   - Helmet.js: HTTP header security
+   - Rate Limiting: 200 requests per 15 minutes
+   - CORS: Cross-origin resource sharing enabled
+   - JWT Authentication: Secure token-based auth
+   - Error Handling: Comprehensive error middleware
+
+2. API ENDPOINTS
+
+   AUTHENTICATION (/api/auth):
+   - POST /register: Create new user account
+   - POST /login: Authenticate and get JWT token
+   - GET /me: Get current user profile
+
+   RESUME (/api/resume):
+   - POST /upload: Upload and analyze resume
+   - GET /history: Get past resume analyses
+   - GET /:id/skill-gap: Get skill gap analysis for a resume
+
+   INTERVIEW (/api/interview):
+   - POST /start: Initiate mock interview session
+   - POST /:id/answer: Submit answer for evaluation
+   - POST /:id/complete: Finish interview session
+   - GET /history: Get past interview sessions
+
+   ANALYTICS (/api/analytics):
+   - GET /dashboard: Get user analytics dashboard
+   - GET /trends: Get performance trends
+   - GET /skill-progress: Track skill improvement over time
+
+3. AI SERVICE INTEGRATION
+   - Communicates with Python FastAPI service for NLP tasks
+   - Implements fallbacks when AI service is unavailable
+   - Handles resume analysis requests
+   - Manages answer evaluation requests
+   - Generates interview questions
+
+================================================================================
+                        AI SERVICE (PYTHON + FASTAPI)
+================================================================================
+
+NLP & ML COMPONENTS:
+
+1. SKILL EXTRACTOR
+   - Extracts skills from resume text using keyword matching and taxonomy
+   - Supports 7 skill categories:
+     * languages: Programming languages (Python, Java, JavaScript, etc.)
+     * frameworks: Frameworks (React, Django, Express, etc.)
+     * tools: Development tools (Git, Docker, etc.)
+     * databases: Database systems (MongoDB, PostgreSQL, etc.)
+     * cloud: Cloud platforms (AWS, GCP, Azure, etc.)
+     * concepts: Methodologies (Agile, TDD, etc.)
+     * soft_skills: Soft skills (Communication, Leadership, etc.)
+   - Calculates confidence scores for each skill
+   - Uses tokenization and N-gram analysis for matching
+   - Builds skill taxonomy index from JSON configuration
+
+2. ANSWER EVALUATOR
+   - Multi-dimensional scoring system for interview answers:
+     * Relevance (35%): How well the answer addresses the question
+     * Completeness (30%): Depth and breadth of response
+     * Technical Accuracy (35%): Keyword density and topic coverage
+   - Applies difficulty multipliers:
+     * Easy: 1.1x multiplier
+     * Medium: 1.0x multiplier
+     * Hard: 0.9x multiplier
+   - Generates strengths and improvement suggestions
+   - Provides detailed AI feedback
+
+3. SIMILARITY ENGINE
+   - Uses TF-IDF and cosine similarity for text comparison
+   - Computes answer relevance against questions and expected topics
+   - Provides semantic analysis of responses
+   - Calculates text similarity scores
+
+4. QUESTION GENERATOR
+   - Generates tailored questions based on:
+     * User's resume skills
+     * Target job role
+     * Difficulty level (easy/medium/hard)
+   - Covers 3 question categories:
+     * Technical: Role-specific knowledge questions
+     * Behavioral: Soft skills and experience-based questions
+     * System Design: Architecture and scalability questions
+   - Pre-loaded with comprehensive question pool for multiple roles:
+     * Frontend Developer (React, JavaScript, CSS, performance)
+     * Backend Developer (Node.js, Databases, APIs, scaling)
+     * Full Stack Developer (MERN stack, architecture)
+   - Supports 5-10 questions per interview session
+
+5. RESUME PARSER
+   - Parses resume content
+   - Identifies work experience, skills, and education
+   - Structures resume data for analysis
+
+6. FEEDBACK GENERATOR
+   - Creates personalized feedback based on interview performance
+   - Highlights areas of improvement and strengths
+   - Provides actionable recommendations
+   - Summarizes overall performance
+
+AI SERVICE API ROUTES:
+- POST /ai/analyze-resume: Extract skills and analyze resume
+- POST /ai/evaluate-answer: Score and evaluate interview answer
+- POST /ai/generate-questions: Generate tailored interview questions
+- POST /ai/generate-feedback: Create comprehensive session feedback
+- GET /ai/health: Service health check
+
+================================================================================
+                        FRONTEND (REACT + VITE)
+================================================================================
+
+PAGES IMPLEMENTED:
+
+1. LOGIN PAGE
+   - User email and password authentication
+   - Error message display
+   - Link to registration
+   - JWT token retrieval
+
+2. REGISTER PAGE
+   - New user account creation
+   - Name, email, password, target role inputs
+   - Form validation
+   - Auto-login after registration
+
+3. DASHBOARD PAGE
+   - Overview of user statistics
+   - Quick access buttons
+   - Resume analysis summary
+   - Recent interview sessions
+   - Performance highlights
+
+4. RESUME UPLOAD PAGE
+   - Resume text input/upload
+   - Target role selection
+   - Skill extraction display
+   - Skill gap analysis visualization
+   - Confidence scores for each skill
+   - Category-based skill organization
+
+5. INTERVIEW PAGE
+   - Mock interview interface
+   - Question display with difficulty and category badges
+   - Answer text input
+   - Real-time submission
+   - Progress tracking
+   - Question navigation
+   - Timer (optional)
+
+6. SESSION REVIEW PAGE
+   - Detailed review of completed interview
+   - Score breakdown by question
+   - Evaluation metrics (relevance, completeness, accuracy)
+   - AI-generated feedback
+   - Strengths and improvements for each answer
+   - Overall performance summary
+   - Export/share options
+
+7. ANALYTICS PAGE
+   - Performance trends over time
+   - Score history charts
+   - Interview session history
+   - Skill gap tracking visualization
+   - Category-wise performance breakdown
+   - Progress indicators
+   - Download reports
+
+FEATURES:
+- Modern dark-mode glassmorphism UI design
+- Fully responsive design (mobile, tablet, desktop)
+- Sidebar navigation with user profile
+- Real-time authentication context
+- API integration with backend
+- JWT token management
+- Error handling and loading states
+- Progress indicators and animations
+
+================================================================================
+                        KEY IMPLEMENTED FEATURES
+================================================================================
+
+USER WORKFLOW:
+
+1. AUTHENTICATION ✅
+   - Secure registration and login
+   - JWT-based session management
+   - Password hashing with bcrypt (salt rounds: 12)
+   - In-memory fallback when database unavailable
+   - Session persistence
+
+2. RESUME ANALYSIS ✅
+   - Upload resume text
+   - AI extracts skills with confidence scores
+   - Skill gap analysis for target role
+   - Category-based skill organization
+   - Historical tracking of analyses
+   - Skill confidence scoring
+   - Taxonomy-based categorization
+
+3. MOCK INTERVIEWS ✅
+   - AI-generated questions based on resume and role
+   - Static question bank fallback
+   - Multi-category questions:
+     * Technical: Role-specific knowledge
+     * Behavioral: Soft skills and experience
+     * System Design: Architecture and design
+   - Real-time answer evaluation
+   - Difficulty levels: easy, medium, hard
+   - Progress tracking
+   - Session saving
+
+4. ANSWER EVALUATION ✅
+   - Relevance scoring (TF-IDF cosine similarity)
+   - Completeness assessment (depth, breadth, length)
+   - Technical accuracy analysis (keyword matching, topic coverage)
+   - Overall score calculation with weighted metrics
+   - Personalized feedback generation
+   - Strengths identification
+   - Improvement suggestions
+
+5. PERFORMANCE ANALYTICS ✅
+   - Interview history tracking
+   - Score aggregation and trends
+   - Session-wise score breakdown
+   - Skill gap tracking over time
+   - Category-wise performance analysis
+   - Progress visualization
+   - Data export capabilities
+
+6. FALLBACK MECHANISMS ✅
+   - In-memory data storage when MongoDB unavailable
+   - Static question bank when AI service fails
+   - Graceful error handling across all services
+   - Fallback evaluation scores
+   - Fallback resume analysis
+
+================================================================================
+                          DEVOPS & TESTING
+================================================================================
+
+CONTAINERIZATION:
+- Docker: Each service containerized
+  * Client: Vite dev server / nginx (production)
+  * Server: Node.js Express server
+  * AI Service: Python FastAPI server
+  * MongoDB: Database container
+- Docker Compose: Orchestrates all services
+  * Service networking
+  * Volume management
+  * Environment configuration
+  * Port mapping
+
+CONFIGURATION:
+- Environment Variables:
+  * Port configurations
+  * Database connection strings
+  * JWT secrets
+  * AI service URLs
+  * CORS origins
+- Development and production modes
+
+TESTING:
+- Locust: Load testing framework for stress testing
+- Health endpoints built into all services
+- Error logging and monitoring
+- Database connection fallbacks
+
+================================================================================
+                          TECH STACK SUMMARY
+================================================================================
+
+FRONTEND:
+- Framework: React 18
+- Build Tool: Vite
+- Routing: React Router v6
+- Styling: Vanilla CSS (dark-mode, glassmorphism)
+- HTTP Client: Axios
+- State Management: Context API
+
+BACKEND:
+- Runtime: Node.js
+- Framework: Express.js
+- Database: MongoDB
+- ODM: Mongoose
+- Authentication: JWT (jsonwebtoken)
+- Password Hashing: bcryptjs
+- Validation: Joi
+- Security: Helmet, Rate Limiting, CORS
+- Logging: Morgan
+
+AI/ML SERVICE:
+- Language: Python 3.10+
+- Framework: FastAPI
+- ML Libraries: scikit-learn
+- NLP: NLTK, TF-IDF, Cosine Similarity
+- Utilities: Text processing, tokenization, N-gram extraction
+
+DATABASE:
+- Primary: MongoDB
+- Fallback: In-memory storage
+- Connection: Mongoose ODM
+
+DEPLOYMENT:
+- Container: Docker
+- Orchestration: Docker Compose
+- Load Testing: Locust
+
+================================================================================
+                            CURRENT STATUS
+================================================================================
+
+The platform is FULLY FUNCTIONAL with:
+
+✅ Complete authentication system (register, login, JWT)
+✅ Resume analysis and skill extraction (7 categories)
+✅ Mock interview generation and administration
+✅ AI-powered answer evaluation (multi-dimensional scoring)
+✅ Performance analytics and tracking
+✅ Containerized deployment ready
+✅ Graceful fallbacks for service failures
+✅ Modern responsive UI with glassmorphism design
+✅ Health checks and monitoring endpoints
+✅ Rate limiting and security measures
+✅ Error handling across all layers
+
+All core features are implemented and integrated across the three-tier architecture.
+The system is production-ready with proper error handling, fallbacks, and monitoring.
+
+================================================================================
+                         PROJECT STRUCTURE
+================================================================================
+
+ai-interview-platform/
+├── client/                          # React Vite frontend
+│   ├── src/
+│   │   ├── pages/                   # Page components
+│   │   │   ├── LoginPage.jsx
+│   │   │   ├── RegisterPage.jsx
+│   │   │   ├── DashboardPage.jsx
+│   │   │   ├── ResumeUploadPage.jsx
+│   │   │   ├── InterviewPage.jsx
+│   │   │   ├── SessionReviewPage.jsx
+│   │   │   └── AnalyticsPage.jsx
+│   │   ├── components/              # Reusable components
+│   │   ├── context/                 # Authentication context
+│   │   ├── services/                # API integration
+│   │   └── styles/                  # CSS styles
+│   ├── package.json
+│   ├── vite.config.js
+│   └── Dockerfile
+│
+├── server/                          # Node.js Express backend
+│   ├── src/
+│   │   ├── models/                  # Database schemas
+│   │   │   ├── User.js
+│   │   │   ├── Resume.js
+│   │   │   ├── InterviewSession.js
+│   │   │   └── Score.js
+│   │   ├── controllers/             # Route controllers
+│   │   │   ├── authController.js
+│   │   │   ├── resumeController.js
+│   │   │   ├── interviewController.js
+│   │   │   └── analyticsController.js
+│   │   ├── routes/                  # API routes
+│   │   │   ├── auth.js
+│   │   │   ├── resume.js
+│   │   │   ├── interview.js
+│   │   │   └── analytics.js
+│   │   ├── services/                # Business logic
+│   │   │   ├── aiService.js
+│   │   │   └── questionBank.js
+│   │   ├── middleware/              # Express middleware
+│   │   │   ├── auth.js
+│   │   │   ├── errorHandler.js
+│   │   │   └── validate.js
+│   │   └── config/                  # Configuration
+│   ├── package.json
+│   ├── server.js
+│   └── Dockerfile
+│
+├── ai-service/                      # Python FastAPI microservice
+│   ├── app/
+│   │   ├── routers/                 # API route handlers
+│   │   │   ├── health.py
+│   │   │   ├── resume.py
+│   │   │   └── interview.py
+│   │   ├── services/                # NLP/ML services
+│   │   │   ├── skill_extractor.py
+│   │   │   ├── evaluator.py
+│   │   │   ├── question_generator.py
+│   │   │   ├── resume_parser.py
+│   │   │   ├── similarity.py
+│   │   │   └── feedback.py
+│   │   ├── models/                  # Data models
+│   │   │   ├── interview.py
+│   │   │   └── resume.py
+│   │   ├── utils/                   # Utility functions
+│   │   │   ├── logger.py
+│   │   │   └── text_processing.py
+│   │   ├── data/                    # Data files
+│   │   │   └── skill_taxonomy.json
+│   │   ├── main.py                  # FastAPI app entry
+│   │   └── config.py                # Configuration
+│   ├── tests/                       # Unit tests
+│   ├── requirements.txt
+│   ├── Dockerfile
+│   └── simulate.py
+│
+├── stress-test/                     # Load testing
+│   └── locustfile.py                # Locust load test configuration
+│
+├── docker-compose.yml               # Docker Compose orchestration
+└── README.md                        # Project documentation
+
+================================================================================
+                         QUICK START GUIDE
+================================================================================
+
+PREREQUISITES:
+- Node.js 18+
+- Python 3.10+
+- MongoDB (optional — runs with in-memory fallback)
+- Docker and Docker Compose (for containerized deployment)
+
+DEVELOPMENT SETUP:
+
+1. Backend Server (Node.js):
+   cd server
+   npm install
+   npm run dev
+   # Runs on http://localhost:5000
+
+2. AI Microservice (Python):
+   cd ai-service
+   pip install -r requirements.txt
+   uvicorn app.main:app --reload --port 8000
+   # Runs on http://localhost:8000
+
+3. Frontend Client (React):
+   cd client
+   npm install
+   npm run dev
+   # Runs on http://localhost:5173
+
+DOCKER DEPLOYMENT:
+   docker-compose up --build
+   # All services: 
+   # - Frontend: http://localhost:5173
+   # - Backend: http://localhost:5000
+   # - AI Service: http://localhost:8000
+   # - MongoDB: http://localhost:27017
+
+================================================================================
+                          END OF DOCUMENT
+================================================================================

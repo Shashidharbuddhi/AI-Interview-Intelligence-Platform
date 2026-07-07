@@ -1,0 +1,32 @@
+[
+  {
+    "id": "rag-1",
+    "category": "resume",
+    "title": "Resume bullets should show outcomes",
+    "content": "Strong resume bullets pair an action, a technical decision, and a measurable outcome. For engineering resumes, include scale, latency, revenue impact, accuracy gains, or efficiency improvements."
+  },
+  {
+    "id": "rag-2",
+    "category": "system-design",
+    "title": "Load balancing and caching",
+    "content": "In system design interviews, discuss load balancing, caching, database indexing, asynchronous processing, and failure isolation. Explain trade-offs between consistency, latency, and cost."
+  },
+  {
+    "id": "rag-3",
+    "category": "ai-ml",
+    "title": "Deep learning interview basics",
+    "content": "CNNs are commonly linked to computer vision tasks, TensorFlow and PyTorch are deep learning frameworks, and MLOps includes deployment, monitoring, drift handling, and reproducibility."
+  },
+  {
+    "id": "rag-4",
+    "category": "behavioral",
+    "title": "Behavioral answer structure",
+    "content": "Behavioral answers should use a structured format such as STAR. Focus on context, your decisions, collaboration, and measurable results. Reflect on trade-offs and what you learned."
+  },
+  {
+    "id": "rag-5",
+    "category": "dsa",
+    "title": "Coding interview expectations",
+    "content": "Good coding answers clarify constraints, discuss time and space complexity, explain edge cases, and walk through tests. Communicating trade-offs is often as important as code correctness."
+  }
+]

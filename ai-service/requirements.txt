@@ -1,0 +1,15 @@
+fastapi
+uvicorn[standard]
+pydantic>=2.10.0
+python-multipart==0.0.6
+httpx==0.25.2
+python-dotenv==1.0.1
+openai>=1.14.0
+langchain>=0.1.13
+langchain-core>=0.1.0
+langchain-openai>=0.1.1
+langchain-groq>=0.0.1
+websockets>=12.0
+deepgram-sdk>=3.0.0
+elevenlabs>=1.0.0
+pymupdf>=1.23.0
